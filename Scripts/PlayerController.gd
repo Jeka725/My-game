@@ -32,8 +32,8 @@ var gravity_multiplier: float = 1.0
 var touch_move_joy: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
-	# Захват мыши (для десктопа)
-	if OS.has_feature("pc"):
+	# Захват мыши (только десктоп)
+	if _is_desktop():
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	
 	# Настройка луча взаимодействия
@@ -68,8 +68,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		_try_interact()
 	
-	# Освобождение курсора (для десктопа)
-	if event.is_action_pressed("ui_cancel"):
+	# Освобождение курсора (только десктоп)
+	if event.is_action_pressed("ui_cancel") and _is_desktop():
 		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		else:
@@ -184,3 +184,7 @@ func handle_touch_look(delta: Vector2) -> void:
 
 func get_grab_system() -> Node3D:
 	return grab_system
+
+func _is_desktop() -> bool:
+	"""Проверка десктопной платформы — Godot 4.8"""
+	return OS.has_feature("windows") or OS.has_feature("linux") or OS.has_feature("macos")

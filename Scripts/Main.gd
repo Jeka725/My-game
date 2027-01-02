@@ -32,6 +32,9 @@ func _ready() -> void:
 	var touch_controls := ui_layer.get_node_or_null("TouchControls")
 	if touch_controls and player:
 		touch_controls.set_player(player)
+		# Подключаем сигнал движения джойстика к контроллеру игрока
+		if touch_controls.has_signal("move_input"):
+			touch_controls.connect("move_input", player.set_touch_move)
 	
 	# Загрузка сохранения (после готовности всех систем)
 	save_manager.load_game()
