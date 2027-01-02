@@ -136,7 +136,7 @@ func _update_label() -> void:
 	
 	var v_str := "%.1f" % output_voltage
 	var p_str := "%.0f" % max_power
-	label.text = core_type + "\n" + primary_turns + ":" + secondary_turns + "\n" + v_str + "V / " + p_str + "W"
+	label.text = core_type + "\n" + str(primary_turns) + ":" + str(secondary_turns) + "\n" + v_str + "V / " + p_str + "W"
 	label.font_size = 16
 	label.modulate = Color(0.9, 0.9, 0.9)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

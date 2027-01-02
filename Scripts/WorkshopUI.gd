@@ -413,7 +413,7 @@ func _input(event: InputEvent) -> void:
 		return
 	
 	if event is InputEventKey and event.pressed:
-		var key := event.keycode
+		var key: Key = (event as InputEventKey).keycode
 		match current_step:
 			0:  # Выбор сердечника
 				match key:

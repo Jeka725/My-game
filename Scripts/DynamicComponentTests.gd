@@ -431,6 +431,6 @@ func _run_rc_test(dt: float) -> float:
 	for i in range(steps):
 		cap.step(dt, sim)
 	
-	var result := cap.get_stored_voltage()
+	var result: float = cap.get_stored_voltage()
 	cap.queue_free()
 	return result

@@ -338,12 +338,12 @@ func _test_I_wire_disconnect() -> void:
 	var r_id: int = sim.add_connection(n2, n3, 100.0, null)
 	
 	sim.recalculate()
-	var current_before := abs(sim.measure_current_through(r_id))
+	var current_before: float = abs(float(sim.measure_current_through(r_id)))
 	
 	# Удаляем провод
 	sim.remove_connection(wire_id)
 	sim.recalculate()
-	var current_after := abs(sim.measure_current_through(r_id))
+	var current_after: float = abs(float(sim.measure_current_through(r_id)))
 	
 	_record_test("I: Ток до отключения (0.12А)", _approx_equal(current_before, 0.12), 0.12, current_before, "А")
 	_record_test("I: Ток после отключения (0А)", _approx_equal(current_after, 0.0), 0.0, current_after, "А")
@@ -371,7 +371,7 @@ func _test_J_mixed_circuit() -> void:
 	sim.recalculate()
 	
 	var v_mid: float = sim.get_node_voltage(n_mid)
-	var current_r1 := abs(sim.measure_current_through(r1_id))
+	var current_r1: float = abs(float(sim.measure_current_through(r1_id)))
 	
 	_record_test("J: V средний (6В)", _approx_equal(v_mid, 6.0), 6.0, v_mid, "В")
 	_record_test("J: Общий ток (0.06А)", _approx_equal(current_r1, 0.06), 0.06, current_r1, "А")
