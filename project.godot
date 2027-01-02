@@ -99,3 +99,7 @@ viewport/transparent_bg=false
 permissions/internet=0
 screen/orientation=0
 screen/immersive_mode=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
