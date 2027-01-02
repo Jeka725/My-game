@@ -1,0 +1,104 @@
+name: Validate Project
+
+on:
+  push:
+    branches: [arena/504dfba5-my-game]
+  pull_request:
+    branches: [main]
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check project structure
+        run: |
+          echo "=== Project Structure ==="
+          echo "GDScript files: $(find . -name '*.gd' -not -path './.git/*' | wc -l)"
+          echo "Scene files: $(find . -name '*.tscn' -not -path './.git/*' | wc -l)"
+          echo "Total lines: $(find Scripts -name '*.gd' -exec cat {} \; | wc -l)"
+
+      - name: Validate load() paths
+        run: |
+          echo "=== Checking load() paths ==="
+          ERRORS=0
+          while IFS= read -r respath; do
+            FILE="${respath#res://}"
+            if [ ! -f "$FILE" ]; then
+              echo "✗ MISSING: $respath"
+              ERRORS=$((ERRORS+1))
+            else
+              echo "✓ OK: $respath"
+            fi
+          done < <(grep -roh 'load("res://[^"]*"' Scripts/*.gd | sed 's/load("//;s/"//' | sort -u)
+          if [ $ERRORS -gt 0 ]; then
+            echo "FAILED: $ERRORS missing files"
+            exit 1
+          fi
+
+      - name: Validate scene ext_resources
+        run: |
+          echo "=== Checking scene references ==="
+          ERRORS=0
+          for scene in $(find . -name '*.tscn' -not -path './.git/*'); do
+            echo "Scene: $scene"
+            while IFS= read -r rawpath; do
+              FILEPATH="${rawpath#res://}"
+              if [ ! -f "$FILEPATH" ]; then
+                echo "  ✗ MISSING: $rawpath"
+                ERRORS=$((ERRORS+1))
+              else
+                echo "  ✓ OK: $rawpath"
+              fi
+            done < <(grep -oP 'path="res://[^"]*"' "$scene" | sed 's|path="res://||;s|"||')
+          done
+          if [ $ERRORS -gt 0 ]; then
+            echo "FAILED: $ERRORS missing scene references"
+            exit 1
+          fi
+
+      - name: Check for GDScript syntax issues
+        run: |
+          echo "=== GDScript syntax check ==="
+          ERRORS=0
+          for file in Scripts/*.gd; do
+            if grep -qE '^extends Tool$|yield\(' "$file" 2>/dev/null; then
+              echo "✗ Godot 3 pattern in: $file"
+              ERRORS=$((ERRORS+1))
+            fi
+            if grep -qE 'TONE_MAP_[A-Z]' "$file" 2>/dev/null; then
+              echo "✗ Deprecated TONE_MAP_ in: $file (use TONE_MAPPER_)"
+              ERRORS=$((ERRORS+1))
+            fi
+          done
+          if [ $ERRORS -gt 0 ]; then
+            echo "FAILED: $ERRORS syntax issues"
+            exit 1
+          else
+            echo "✓ No syntax issues"
+          fi
+
+      - name: Check input actions
+        run: |
+          echo "=== Input actions ==="
+          for action in move_forward move_backward move_left move_right jump interact grab rotate_object sprint ui_save open_workshop toggle_grab_mode; do
+            if grep -q "^${action}=" project.godot; then
+              echo "  ✓ $action"
+            else
+              echo "  ✗ MISSING: $action"
+            fi
+          done
+
+      - name: Summary
+        run: |
+          echo "=== VALIDATION SUMMARY ==="
+          echo "Files: $(find . -not -path './.git/*' -type f | wc -l)"
+          echo "GDScript: $(ls Scripts/*.gd | wc -l)"
+          echo "Lines: $(wc -l Scripts/*.gd | tail -1 | awk '{print $1}')"
+          echo "Godot target: 4.8 Stable"
+          echo "✓ Validation complete"

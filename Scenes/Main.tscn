@@ -1,0 +1,115 @@
+[gd_scene load_steps=10 format=3 uid="uid://main_scene_001"]
+
+[ext_resource type="Script" path="res://Scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" path="res://Scripts/RoomBuilder.gd" id="2_room"]
+[ext_resource type="Script" path="res://Scripts/PlayerController.gd" id="3_player"]
+[ext_resource type="Script" path="res://Scripts/FurnitureBuilder.gd" id="4_furniture"]
+[ext_resource type="Script" path="res://Scripts/DecorationBuilder.gd" id="5_decoration"]
+[ext_resource type="Script" path="res://Scripts/TouchControls.gd" id="6_touch"]
+[ext_resource type="Script" path="res://Scripts/DeviceKnobController.gd" id="7_devices"]
+[ext_resource type="Script" path="res://Scripts/TransformerSpawner.gd" id="8_transformers"]
+[ext_resource type="Script" path="res://Scripts/WorkbenchUI.gd" id="9_ui"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.3
+height = 1.7
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 2.0)
+script = ExtResource("3_player")
+
+[node name="PlayerCollision" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Head" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+fov = 70.0
+
+[node name="InteractionRay" type="RayCast3D" parent="Player/Head/Camera3D"]
+target_position = Vector3(0, 0, -3)
+enabled = true
+collision_mask = 5
+
+[node name="GrabPoint" type="Node3D" parent="Player/Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.0)
+
+[node name="InteractionHint" type="Label3D" parent="Player/Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -0.8)
+text = ""
+font_size = 32
+billboard = 1
+visible = false
+
+[node name="Room" type="Node3D" parent="."]
+script = ExtResource("2_room")
+
+[node name="Environment" type="Node3D" parent="Room"]
+
+[node name="Walls" type="Node3D" parent="Room/Environment"]
+
+[node name="Floor" type="Node3D" parent="Room/Environment"]
+
+[node name="Ceiling" type="Node3D" parent="Room/Environment"]
+
+[node name="Lighting" type="Node3D" parent="Room/Environment"]
+
+[node name="WorkArea" type="Node3D" parent="Room"]
+
+[node name="TestArea" type="Node3D" parent="Room"]
+
+[node name="StorageArea" type="Node3D" parent="Room"]
+
+[node name="RestArea" type="Node3D" parent="Room"]
+
+[node name="DecorationArea" type="Node3D" parent="Room"]
+
+[node name="Furniture" type="Node3D" parent="Room"]
+
+[node name="Desk" type="Node3D" parent="Room/Furniture"]
+script = ExtResource("4_furniture")
+
+[node name="Bed" type="Node3D" parent="Room/Furniture"]
+
+[node name="Shelves" type="Node3D" parent="Room/Furniture"]
+
+[node name="Cabinets" type="Node3D" parent="Room/Furniture"]
+
+[node name="Decorations" type="Node3D" parent="Room"]
+script = ExtResource("5_decoration")
+
+[node name="Posters" type="Node3D" parent="Room/Decorations"]
+
+[node name="Models" type="Node3D" parent="Room/Decorations"]
+
+[node name="Props" type="Node3D" parent="Room/Decorations"]
+
+[node name="Systems" type="Node3D" parent="."]
+
+[node name="DeviceController" type="Node3D" parent="Systems"]
+script = ExtResource("7_devices")
+
+[node name="TransformerSpawner" type="Node3D" parent="Systems"]
+script = ExtResource("8_transformers")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="TouchControls" type="Control" parent="UILayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_touch")
+
+[node name="WorkbenchUI" type="Control" parent="UILayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_ui")
